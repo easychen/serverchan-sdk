@@ -3,45 +3,69 @@
 > 版本对应：**SDK 1.2.0**（npm / PyPI / pub.dev），Go、PHP 各自按 git tag 发布。
 > 生成时间：2026-12-02　｜　所有链接已验证可访问
 
-这份文档只讲「**你现在要做什么**」：登录哪个网站、点哪里、跑哪条命令、怎么验证成功。
+---
+
+## ✅ 全部已发布（2026-12-03 01:57 更新）
+
+五个渠道**均已上线并验证**，这份文档现在留作**操作记录与后续发版参考**：
+
+| 语言 | 线上下载 | 验证方式 |
+|---|---|---|
+| JavaScript | **npm 1.2.0** | 从 registry 装下来，三平台推送 code=0 |
+| Python | **PyPI 1.2.0** | 从 registry 装下来，三平台推送 code=0 |
+| Dart | **pub.dev 1.2.0** | 从 registry 装下来，三平台推送 code=0 |
+| Go | **v1.2.0** | `go get @v1.2.0` 后，三平台推送 code=0 |
+| PHP | **Packagist v1.2.0** | `composer require ^1.2` 后，三平台推送 code=0 |
+
+每个渠道都用**真实 Key**（SCT 主 Key / SC3 主 Key / Max Key）实发了消息，不只是看版本号。
+
+**发布过程中确认的两件事**：
+- Packagist 是**自动同步**的，推 tag 后约 15 秒就收录了 v1.2.0，无需点 Update
+- pub.dev 由你手动发布，发布前已登录（`easychen@gmail.com`）
+
+---
+
+这份文档讲「**怎么发**」：登录哪个网站、点哪里、跑哪条命令、怎么验证成功。以后发新版本照做即可。
 
 ---
 
 ## 零、先看这张总表
 
-| 语言 | 包管理器官网 | 你的包页面 | 当前线上版本 | 本次要发 | 发布方式 |
+| 语言 | 包管理器官网 | 你的包页面 | 发版前 | 现在 | 发布方式 |
 |---|---|---|---|---|---|
-| JavaScript | [npmjs.com](https://www.npmjs.com) | [serverchan-sdk](https://www.npmjs.com/package/serverchan-sdk) | **1.0.7** | **1.2.0** | `npm publish` |
-| Python | [pypi.org](https://pypi.org) | [serverchan-sdk](https://pypi.org/project/serverchan-sdk/) | **1.0.6** | **1.2.0** | `twine upload` |
-| Dart/Flutter | [pub.dev](https://pub.dev) | [serverchan_sdk](https://pub.dev/packages/serverchan_sdk) | **1.0.6** | **1.2.0** | `dart pub publish` |
-| PHP | [packagist.org](https://packagist.org) | [easychen/serverchan-sdk](https://packagist.org/packages/easychen/serverchan-sdk) | **v1.0.6** | **v1.2.0** | 推 git tag 后自动同步 |
-| Go | [pkg.go.dev](https://pkg.go.dev) | [serverchan-sdk-golang](https://pkg.go.dev/github.com/easychen/serverchan-sdk-golang) | **v1.0.0** ⚠️ | **v1.2.0** | 推 git tag 即生效 |
+| JavaScript | [npmjs.com](https://www.npmjs.com) | [serverchan-sdk](https://www.npmjs.com/package/serverchan-sdk) | 1.0.7 | **1.2.0** ✅ | `npm publish` |
+| Python | [pypi.org](https://pypi.org) | [serverchan-sdk](https://pypi.org/project/serverchan-sdk/) | 1.0.6 | **1.2.0** ✅ | `twine upload` |
+| Dart/Flutter | [pub.dev](https://pub.dev) | [serverchan_sdk](https://pub.dev/packages/serverchan_sdk) | 1.0.6 | **1.2.0** ✅ | `dart pub publish` |
+| Go | [pkg.go.dev](https://pkg.go.dev) | [serverchan-sdk-golang](https://pkg.go.dev/github.com/easychen/serverchan-sdk-golang) | v1.0.0 | **v1.2.0** ✅ | 推 git tag 即生效 |
+| PHP | [packagist.org](https://packagist.org) | [easychen/serverchan-sdk](https://packagist.org/packages/easychen/serverchan-sdk) | v1.0.6 | **v1.2.0** ✅ | 推 git tag 后自动同步 |
 
-**⚠️ Go 有个现成的坑**：远端只有 `v1.0.0`（2024-09）。本地那个 `v1.0.6` tag 从没推过，而且**它指向的提交本身也不含 Max 支持**，所以直接推它没有意义。Go 用户现在 `go get` 到的是完全用不了 Max 的旧代码。见 [第四章](#四go特例最多第4步要特别注意)。
+> **一个值得记住的教训**：Go 发版前，远端只有 `v1.0.0`（2024-09）。本地那个 `v1.0.6` tag 从没推送过，而且它指向的提交本身也不含 Max 支持——**打新 tag 才是对的，补推旧的反而误导**。见 [第四章](#四go特例最多第4步要特别注意)。
 
 ---
 
 ## 一、准备：检查登录状态
 
-在开始前，先确认哪个平台还需要重新登录。**逐条复制执行**：
+在开始前，先确认登录状态。**逐条复制执行**：
 
 ```bash
-# npm —— 你当前的 token 已失效（会报 401），需要重新登录
+# npm
 npm whoami
 
 # PyPI —— 本机已有 ~/.pypirc 配置
 cat ~/.pypirc | grep -E '^\[|username' | sed 's/password.*/password=***/'
 
-# pub.dev —— 未登录
-ls ~/.config/dart/pub-credentials.json
+# pub.dev —— 注意凭据文件可能不在默认位置，用下面的命令判断更准
+dart pub login
 ```
 
-我这边的实测结果：
+2026-12-02 首次发布时的实测结果（**当时**的状态）：
 
-- **npm**：`npm whoami` 返回 **401 Unauthorized** —— token 过期了，需要重新登录
-- **PyPI**：`~/.pypirc` 存在，配置了 `[pypi]` 和 `__token__` 用户名，应该可用
-- **pub.dev**：凭据文件不存在，**需要登录**
-- **Packagist**：本机无 composer 凭据（但推 tag 后自动同步，通常不需要）
+- **npm**：`npm whoami` 返回 401，token 过期 → 已重新登录并发布
+- **PyPI**：`~/.pypirc` 有 `[pypi]` + `__token__` 配置，可直接上传 → 发布成功
+- **pub.dev**：`~/.config/dart/pub-credentials.json` 不存在，但 `dart pub login` 显示
+  **已登录为 easychen@gmail.com**（凭据存在别的路径）。判断登录状态请以
+  `dart pub login` 的输出为准，不要只看那个文件是否存在
+- **Packagist**：无需登录也无需 API token，推 tag 后**自动同步**（实测约 15 秒）
 - **Go**：无需登录，推 tag 即可
 
 ---
@@ -234,7 +258,10 @@ git log --oneline -1
 git status --short          # 应为空
 
 # 2. 打 tag
-git tag v1.2.0
+#    这台机器没配全局 git 身份，`git tag -a` 会报 "Committer identity unknown"。
+#    用 -c 临时指定，五个仓库的历史作者都是 Easy <easychen@qq.com>。
+git -c user.name="Easy" -c user.email="easychen@qq.com" \
+    tag -a v1.2.0 -m "支持 Server酱 Max"
 
 # 3. 推送 tag（这一步是关键，之前漏了）
 git push origin v1.2.0
@@ -258,6 +285,10 @@ grep serverchan go.mod
 ```
 
 打开 <https://pkg.go.dev/github.com/easychen/serverchan-sdk-golang> 可看到文档与版本。
+
+> **本次实际执行结果（2026-12-03）**：`git push origin v1.2.0` 之后立即访问
+> `@v/v1.2.0.info` 就返回了收录信息，`@latest` 同步指向 v1.2.0。随后在干净目录里
+> `go get github.com/easychen/serverchan-sdk-golang@v1.2.0` → 三种 Key 推送全部 `code=0`。
 
 > **如果 proxy 一直不更新**：可能是缓存。强制刷新指定版本：
 > ```bash
@@ -358,6 +389,10 @@ composer require easychen/serverchan-sdk:^1.2
 > **注意**：`composer.json` 里**不要**写 `"version"` 字段。Packagist 以 git tag 为准，
 > 写了反而容易冲突。
 
+> **本次实际执行结果（2026-12-03）**：`git push origin v1.2.0` 后等约 15 秒，
+> `repo.packagist.org` 就返回了 `['v1.2.0', 'v1.0.6']`，**不需要点 Update 按钮**。
+> 随后 `composer require easychen/serverchan-sdk:^1.2` 装上 v1.2.0，三种 Key 推送全部 `code=0`。
+
 ---
 
 ## 七、关于 Java、C#、Rust 等其他语言
@@ -436,15 +471,18 @@ dart pub publish
 
 # ---------- 第 4 步：Go ----------
 cd /Users/easy/Code/gitcode/serverchan-sdk-golang
-git tag v1.2.0
+git -c user.name="Easy" -c user.email="easychen@qq.com" \
+    tag -a v1.2.0 -m "支持 Server酱 Max"
 git push origin v1.2.0
 # 不要推本地的 v1.0.6 —— 它不含 Max 支持，推上去反而误导
 
 # ---------- 第 5 步：PHP ----------
 cd /Users/easy/Code/gitcode/serverchan-sdk-php
-git tag v1.2.0
+git -c user.name="Easy" -c user.email="easychen@qq.com" \
+    tag -a v1.2.0 -m "支持 Server酱 Max"
 git push origin v1.2.0
-# 然后去 https://packagist.org/packages/easychen/serverchan-sdk 点 Update（若未自动同步）
+# Packagist 会自动同步，等约 15 秒即可；
+# 万一没同步，再去 https://packagist.org/packages/easychen/serverchan-sdk 点 Update
 ```
 
 ---
