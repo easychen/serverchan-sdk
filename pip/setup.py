@@ -2,7 +2,7 @@ from setuptools import setup
 
 setup(
     name='serverchan-sdk',
-    version='1.1.0',
+    version='1.2.0',
     description='Python SDK for ServerChan',
     author='easychen',
     author_email='easychen@gmail.com',
