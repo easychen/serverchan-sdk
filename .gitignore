@@ -1,6 +1,7 @@
 node_modules
 .DS_Store
 venv
+.venv*
 
 # 本地测试凭据，绝不能提交
 .env
