@@ -1,3 +1,22 @@
 node_modules
 .DS_Store
 venv
+
+# 本地测试凭据，绝不能提交
+.env
+.env.*
+!.env.example
+
+# Python 构建产物
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.egg-info/
+
+# Dart
+.dart_tool/
+.packages
+
+# npm 的构建产物是刻意提交的（发布用），不受上面的 dist/ 影响
+!npm/dist/

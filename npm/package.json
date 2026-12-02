@@ -1,6 +1,6 @@
 {
   "name": "serverchan-sdk",
-  "version": "1.0.7",
+  "version": "1.1.0",
   "main": "dist/index.cjs",
   "module": "dist/index.mjs",
   "types": "./dist/index.d.ts",
@@ -14,7 +14,8 @@
     "node": ">=18"
   },
   "scripts": {
-    "build": "cp src/index.d.ts dist/ && rollup -c"
+    "build": "cp src/index.d.ts dist/ && rollup -c",
+    "test": "node --test test/test.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",

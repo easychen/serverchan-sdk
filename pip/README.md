@@ -65,8 +65,17 @@ else:
 
 ### 支持的推送服务
 
-- 如果 `sendkey` 以 `sctp` 开头，SDK 将使用 `https://{sendkey}.push.ft07.com/send` 地址推送消息。
-- 否则，将默认使用 `https://sctapi.ftqq.com/{sendkey}.send` 进行推送。
+SDK 按 `sendkey` 前缀自动选择推送入口，无需关心用户用的是哪个版本：
+
+| SendKey 形态 | 平台 | 实际请求地址 |
+|---|---|---|
+| `scx-<uid>-<token>` | Server酱 Max | `https://<uid>.max.ft07.com/<sendkey>.send` |
+| `sctp<uid>t<token>` | Server酱³ (SC3) | `https://<uid>.push.ft07.com/send/<sendkey>.send` |
+| 其余（`SCT…`） | Server酱 Turbo | `https://sctapi.ftqq.com/<sendkey>.send` |
+
+> Max 的 Key **区分大小写**，SDK 不做任何大小写转换。`scx-` 开头但格式非法时会抛出 `ValueError`，不会静默回落到 Turbo 入口。
+
+也可以直接用 `resolve_url(sendkey)` 拿到最终请求地址（不发请求），便于排查。
 
 ## 依赖
 

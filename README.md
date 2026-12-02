@@ -2,7 +2,18 @@
 
 Server酱SDK
 
-这个sdk很简单，只有一个函数。同时支持 sct.ftqq.com 和 sc3.ft07.com, 也就是说，用它你就无需关系用户用的是哪个版本，它会从key中自动适配。
+这个sdk很简单，只有一个函数。同时支持 Server酱Turbo（sct.ftqq.com）、Server酱³（sc3.ft07.com）和 Server酱 Max，也就是说，用它你就无需关心用户用的是哪个版本，它会从 key 中自动适配。
+
+### Key 前缀 → 推送入口
+
+| SendKey 形态 | 平台 | 实际请求地址 |
+|---|---|---|
+| `scx-<uid>-<token>` | Server酱 Max | `https://<uid>.max.ft07.com/<sendkey>.send` |
+| `sctp<uid>t<token>` | Server酱³ (SC3) | `https://<uid>.push.ft07.com/send/<sendkey>.send` |
+| 其余（`SCT…`） | Server酱 Turbo | `https://sctapi.ftqq.com/<sendkey>.send` |
+
+> Max 的 Key **区分大小写**，SDK 不做任何大小写转换。`scx-` 开头但格式非法时会直接报错，不会静默回落到 Turbo 入口。
+
 所有语言的参数均为：
 
 1. sendkey
@@ -14,11 +25,11 @@ Server酱SDK
 
 ```jsonc
 {
-    tags?: string; // SC3专用：标签列表，多个标签使用竖线分隔 
-    short?: string; // SC3和SCT：消息卡片的内容，特别适用desp为markdown时，
-    noip?: 1; // SCT专用：是否隐藏调用IP，1为隐藏
-    channel?: string; // SCT专用：推送使用的消息通道，多个通道值用竖线隔开
-    openid?: string; // SCT专用：消息抄送的 openid，仅用于企业微信应用消息和测试号通道，多个 openid 用逗号或竖线分隔
+    tags?: string; // SC3 与 Max：标签列表，多个标签使用竖线分隔
+    short?: string; // SC3 / SCT / Max：消息卡片的内容，特别适用desp为markdown时，
+    noip?: 1; // SCT专用：是否隐藏调用IP，1为隐藏（SC3 与 Max 忽略此字段）
+    channel?: string; // SCT专用：推送使用的消息通道，多个通道值用竖线隔开（SC3 与 Max 忽略）
+    openid?: string; // SCT专用：消息抄送的 openid，仅用于企业微信应用消息和测试号通道（SC3 与 Max 忽略）
 }
 ```
 
@@ -28,7 +39,7 @@ Server酱SDK
 {
     code: number; // 返回的状态码, 0 为正确 
     message: string;  // 返回的信息，和状态码对应
-    data?: any;  // 可选的返回数据，SCT和SC3这部分格式不同
+    data?: any;  // 可选的返回数据，SCT / SC3 / Max 这部分格式不同
 }
 ```
 以下是各个语言的SDK及其用法，点击查看详细
@@ -201,19 +212,19 @@ void main() async {
 请参考以下TypeScript代码，编写<xxx语言>对应的实现：
 
 \`\`\`typescript
-import fetch from 'cross-fetch';
+// 使用运行时内置的 fetch（Node 18+ / Deno / Bun / 浏览器均已内置），无需额外依赖
 
 // ScSendOptions 定义了推送函数的可选参数
 export interface ScSendOptions {
-    /** sctp 专用：标签列表，多个标签使用竖线分隔 */
+    /** SC3 与 Max：标签列表，多个标签使用竖线分隔 */
     tags?: string;
-    /** sctp 和非 sctp：消息卡片的简短描述 */
+    /** SC3 / SCT / Max：消息卡片的简短描述 */
     short?: string;
-    /** 非 sctp：是否隐藏调用IP，1为隐藏 */
+    /** SCT 专用：是否隐藏调用IP，1为隐藏（SC3 与 Max 忽略） */
     noip?: 1;
-    /** 非 sctp：推送使用的消息通道，多个通道值用竖线隔开 */
+    /** SCT 专用：推送使用的消息通道，多个通道值用竖线隔开（SC3 与 Max 忽略） */
     channel?: string;
-    /** 非 sctp：消息抄送的 openid，多个 openid 用逗号或竖线分隔 */
+    /** SCT 专用：消息抄送的 openid，多个 openid 用逗号或竖线分隔（SC3 与 Max 忽略） */
     openid?: string;
 }
 
@@ -227,6 +238,34 @@ export interface ScSendResponse {
     data?: any;
 }
 
+// 根据 SendKey 前缀解析推送入口：
+//   scx-<uid>-<token>  → Server酱 Max：  https://<uid>.max.ft07.com/<sendkey>.send
+//   sctp<uid>t<token>  → Server酱³(SC3)：https://<uid>.push.ft07.com/send/<sendkey>.send
+//   其余（SCT…）        → Server酱Turbo： https://sctapi.ftqq.com/<sendkey>.send
+// 注意：Max 的 Key 区分大小写，不要做任何大小写转换。
+export function resolveUrl(sendkey: string): string {
+    const key = String(sendkey).trim();
+
+    if (key.startsWith('scx-')) {
+        // uid 为正整数（无前导 0），后面跟非空的 Key 主体
+        const match = key.match(/^scx-([1-9][0-9]{0,19})-(.+)$/);
+        if (!match) {
+            throw new Error('Invalid sendkey format for "scx-".');
+        }
+        return `https://${match[1]}.max.ft07.com/${key}.send`;
+    }
+
+    if (key.startsWith('sctp')) {
+        const match = key.match(/^sctp(\d+)t/);
+        if (!match) {
+            throw new Error('Invalid sendkey format for "sctp".');
+        }
+        return `https://${match[1]}.push.ft07.com/send/${key}.send`;
+    }
+
+    return `https://sctapi.ftqq.com/${key}.send`;
+}
+
 // 调用 Server 酱的推送函数
 export async function scSend(
     sendkey: string,
@@ -234,11 +273,8 @@ export async function scSend(
     desp: string = '',
     options: ScSendOptions = {}
 ): Promise<ScSendResponse> {
-    
-    const url = sendkey.startsWith('sctp') 
-        ? `https://${sendkey}.push.ft07.com/send`
-        : `https://sctapi.ftqq.com/${sendkey}.send`;
-    
+    const url = resolveUrl(sendkey);
+
     const params = {
         title,
         desp,

@@ -1,31 +1,34 @@
+// 手工联调脚本：会真实发出请求，默认跳过，不参与 `dart test` 的常规断言。
+//
+// 想跑真机验证时，设置环境变量后再执行：
+//   SERVERCHAN_REAL_SENDKEY='scx-1-xxxxxxxx' dart test test/real_call_test.dart --run-skipped
+import 'dart:io';
+
 import 'package:serverchan_sdk/serverchan_sdk.dart';
 import 'package:test/test.dart';
 
 void main() {
-  // Replace this with your actual SendKey
-  const sendkey = 'sctp'; // 必须是有效的 sendkey
+  final sendkey = Platform.environment['SERVERCHAN_REAL_SENDKEY'];
 
   group('Real API Call', () {
     test(
-        'scSend should send a message to ServerChan and return a valid response',
-        () async {
-      if (sendkey == 'your-sendkey') {
-        fail('You must set a real SendKey to run this test.');
-      }
+      'scSend 真实推送一条消息并返回 code 0',
+      () async {
+        expect(sendkey, isNotNull,
+            reason: '需要设置环境变量 SERVERCHAN_REAL_SENDKEY');
 
-      const title = 'Test from Dart SDK';
-      const desp = 'This is a test message sent from a Dart test.';
+        final response = await scSend(
+          sendkey!,
+          'Test from Dart SDK',
+          desp: 'This is a test message sent from a Dart test.',
+        );
 
-      try {
-        // Send an actual message
-        ScSendResponse response = await scSend(sendkey, title, desp: desp);
-
-        // Check that the response indicates success (Server 酱 API uses code 0 for success)
         expect(response.code, 0);
-        print('Response message: ${response.message}');
-      } catch (e) {
-        fail('Failed to send message: $e');
-      }
-    });
+        print('Response: ${response.code} / ${response.message}');
+      },
+      skip: sendkey == null
+          ? '未设置 SERVERCHAN_REAL_SENDKEY，跳过真实推送'
+          : false,
+    );
   });
 }
