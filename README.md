@@ -14,6 +14,21 @@ Server酱SDK
 
 > Max 的 Key **区分大小写**，SDK 不做任何大小写转换。`scx-` 开头但格式非法时会直接报错，不会静默回落到 Turbo 入口。
 
+### 当前版本
+
+**1.2.0**（npm / PyPI / pub.dev 均已发布；Go 与 PHP 按 git tag 发布）。
+
+| 语言 | 安装 | 线上版本 |
+|---|---|---|
+| JavaScript | `npm i serverchan-sdk` | [1.2.0](https://www.npmjs.com/package/serverchan-sdk) |
+| Python | `pip install serverchan-sdk` | [1.2.0](https://pypi.org/project/serverchan-sdk/) |
+| Dart / Flutter | `dart pub add serverchan_sdk` | [1.2.0](https://pub.dev/packages/serverchan_sdk) |
+| Go | `go get github.com/easychen/serverchan-sdk-golang@v1.2.0` | [v1.2.0](https://pkg.go.dev/github.com/easychen/serverchan-sdk-golang) |
+| PHP | `composer require easychen/serverchan-sdk:^1.2` | [v1.2.0](https://packagist.org/packages/easychen/serverchan-sdk) |
+
+- 各语言改动明细见 [CHANGELOG.md](CHANGELOG.md)
+- 发版流程（要登录哪些网站、跑哪些命令）见 [PUBLISH-GUIDE.md](PUBLISH-GUIDE.md)
+
 所有语言的参数均为：
 
 1. sendkey
